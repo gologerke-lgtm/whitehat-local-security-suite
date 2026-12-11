@@ -62,3 +62,14 @@ test("token-gen verifies API keys and HMAC sessions with constant-time checks", 
   assert.equal(verifySignedSession(tok, "strong_hmac_key_32_bytes_minimum").valid, true);
   assert.equal(verifySignedSession(tok, "wrong_key").valid, false);
 });
+
+test("webhook-verifier blocks tampered payloads and replay attacks", () => {
+  const { signWebhookPayload, verifyWebhookSignature } = require("./webhook-verifier");
+  const secret = "unit_test_whsec";
+  const body = JSON.stringify({ ok: true });
+  const fresh = signWebhookPayload(body, secret);
+  assert.equal(verifyWebhookSignature(body, fresh.signature, fresh.timestamp, secret).valid, true);
+  assert.equal(verifyWebhookSignature(body + "!", fresh.signature, fresh.timestamp, secret).valid, false);
+  const old = signWebhookPayload(body, secret, Math.floor(Date.now() / 1000) - 500);
+  assert.equal(verifyWebhookSignature(body, old.signature, old.timestamp, secret).valid, false);
+});
