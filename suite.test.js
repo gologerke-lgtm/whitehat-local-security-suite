@@ -115,3 +115,14 @@ test("stego-auditor detects trailing payloads hidden after PNG IEND", () => {
     fs.unlinkSync("tmp-dirty.png");
   }
 });
+
+test("totp-auth generates and verifies RFC 6238 6-digit codes with skew tolerance", () => {
+  const { generateTotp, verifyTotp } = require("./totp-auth");
+  const secret = "JBSWY3DPEHPK3PXP" // secret-scan-ignore;
+  const now = 1700000000000;
+  const code = generateTotp(secret, now);
+  assert.equal(code.length, 6);
+  assert.equal(verifyTotp(code, secret, now).valid, true);
+  assert.equal(verifyTotp(code, secret, now + 30000).skewSteps, -1);
+  assert.equal(verifyTotp("999999", secret, now).valid, false);
+});

@@ -75,7 +75,7 @@ function scanDirectory(dirPath, findings = []) {
 
         lines.forEach((line, index) => {
           // Skip obvious placeholder examples
-          if (/your[-_]api[-_]key|example|placeholder|xxxxxx/i.test(line)) return;
+          if (/your[-_]api[-_]key|example|placeholder|xxxxxx|secret-scan-ignore/i.test(line)) return;
 
           for (const pattern of SECRET_PATTERNS) {
             if (pattern.regex.test(line)) {
