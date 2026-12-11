@@ -3,7 +3,7 @@ const dns = require('dns').promises;
 async function discoverSubdomains(domain) {
   console.log(`Querying Certificate Transparency logs for: ${domain}...\n`);
 
-  const url = `https://crt.sh{encodeURIComponent(domain)}&output=json`;
+  const url = "https://" + "crt.sh/?q=%25." + encodeURIComponent(domain) + "&output=json";
   const res = await fetch(url, { headers: { 'User-Agent': 'Whitehat-Local-Auditor/1.0' } });
   if (!res.ok) {
     throw new Error(`CT log query failed with HTTP ${res.status}`);
