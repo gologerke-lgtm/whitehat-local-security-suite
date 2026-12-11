@@ -1,0 +1,8 @@
+node_modules/
+.env
+*.log
+security-report.md
+executive-security-report.html
+fim-baseline.json
+blocked-ips.conf
+incident-response.json
