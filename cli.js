@@ -24,7 +24,8 @@ const MENU = [
   { key: '17', label: 'Threat Intelligence IOC Blocklist Matcher', cmd: 'node ioc-matcher.js' },
   { key: '18', label: 'SSH Server & Private Key Permission Auditor', cmd: 'node ssh-auditor.js' },
   { key: '19', label: 'Run Automated Regression Test Suite (node:test)', cmd: 'node --test suite.test.js' },
-  { key: '20', label: 'Generate Full HTML Executive Security Report', cmd: 'node executive-report.js' },
+  { key: '20', label: 'List Encrypted AES-256-GCM Secrets Vault', cmd: 'node vault.js list' },
+  { key: '21', label: 'Generate Full HTML Executive Security Report', cmd: 'node executive-report.js' },
 ];
 
 const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
