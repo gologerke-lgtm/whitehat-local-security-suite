@@ -13,7 +13,14 @@ const TASKS = {
   deps: { label: '4. Dependency & CVE Audit', cmd: `node dep-auditor.js "${PROJECTS_DIR}"` },
   fim: { label: '5. SHA-256 File Integrity Verify', cmd: 'node fim-monitor.js verify' },
   jwt: { label: '6. JWT Token Weak-Secret Audit', cmd: 'node jwt-auditor.js' },
-  honeypot: { label: '7. Inspect Honeypot Intrusion Log', cmd: 'node log-analyzer.js honeypot-intrusion.log' },
+  tls: { label: '7. TLS/SSL Certificate Check', cmd: 'node tls-auditor.js example.com' },
+  firewall: { label: '8. Socket & Firewall Posture', cmd: 'node firewall-auditor.js' },
+  dns: { label: '9. DNS Spoofing (SPF/DMARC)', cmd: 'node dns-auditor.js github.com' },
+  docker: { label: '10. Docker & Container Audit', cmd: `node docker-auditor.js "${PROJECTS_DIR}"` },
+  ioc: { label: '11. Threat Intel IOC Correlation', cmd: 'node ioc-matcher.js' },
+  ssh: { label: '12. SSH & Key Permission Audit', cmd: 'node ssh-auditor.js' },
+  net: { label: '13. Kernel Bandwidth Monitor', cmd: 'node net-monitor.js' },
+  tests: { label: '14. Run Unit Test Suite', cmd: 'node --test suite.test.js' },
 };
 
 const HTML_UI = `<!DOCTYPE html>
@@ -25,8 +32,8 @@ const HTML_UI = `<!DOCTYPE html>
     body { font-family: system-ui, monospace; background: #0d1117; color: #c9d1d9; margin: 0; padding: 24px; }
     h1 { color: #58a6ff; margin-bottom: 6px; }
     p { color: #8b949e; margin-top: 0; }
-    .grid { display: flex; flex-wrap: wrap; gap: 10px; margin: 20px 0; }
-    button { background: #21262d; color: #58a6ff; border: 1px solid #30363d; padding: 10px 16px; border-radius: 6px; cursor: pointer; font-weight: 600; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; margin: 20px 0; }
+    button { background: #21262d; color: #58a6ff; border: 1px solid #30363d; padding: 10px 14px; border-radius: 6px; cursor: pointer; font-weight: 600; text-align: left; }
     button:hover { background: #30363d; border-color: #58a6ff; }
     button:disabled { opacity: 0.5; cursor: wait; }
     pre { background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 16px; overflow-x: auto; min-height: 320px; color: #7ee787; line-height: 1.45; }
@@ -34,11 +41,11 @@ const HTML_UI = `<!DOCTYPE html>
 </head>
 <body>
   <h1>Whitehat Local Security Operations Center</h1>
-  <p>Bound strictly to 127.0.0.1:${PORT} | Target: ${PROJECTS_DIR}</p>
+  <p>Bound strictly to 127.0.0.1:${PORT} | Target: ${PROJECTS_DIR} | 14 Live Web Modules</p>
   <div class="grid">
     ${Object.entries(TASKS).map(([key, t]) => `<button onclick="runTask('${key}', this)">${t.label}</button>`).join('')}
   </div>
-  <pre id="output">Select a security module above to execute a live audit...</pre>
+  <pre id="output">Select any of the 14 security modules above to execute a live audit...</pre>
   <script>
     async function runTask(task, btn) {
       const out = document.getElementById('output');
