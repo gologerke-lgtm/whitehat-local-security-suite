@@ -2,15 +2,16 @@
 
 ![Security Posture](./security-badge.svg)
 
-Zero-dependency Node.js defensive security toolkit, RFC 6455 WebSocket port watcher, live SSE alert stream, and automated Git pre-commit guard.
+Zero-dependency Node.js defensive security toolkit, RFC 6455 WebSocket port watcher, live SSE alert stream, AES-256-GCM backup archiver, and automated Git pre-commit guard.
 
-## Complete Module Inventory (54 JavaScript Modules)
+## Complete Module Inventory (55 JavaScript Modules)
 
 | Module | Lines of Code |
 | --- | --- |
 | `arp-auditor.js` | 52 |
 | `audit-chain.js` | 63 |
 | `audit.js` | 50 |
+| `backup-vault.js` | 33 |
 | `badge-gen.js` | 31 |
 | `cli.js` | 62 |
 | `code secret-scanner.js` | 1 |
