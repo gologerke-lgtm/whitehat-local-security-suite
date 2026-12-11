@@ -11,3 +11,4 @@ sbom-inventory.json
 *.jsonl
 *.enc
 *.chain.json
+*.tar.gz
