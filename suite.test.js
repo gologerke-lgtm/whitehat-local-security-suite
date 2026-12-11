@@ -73,3 +73,19 @@ test("webhook-verifier blocks tampered payloads and replay attacks", () => {
   const old = signWebhookPayload(body, secret, Math.floor(Date.now() / 1000) - 500);
   assert.equal(verifyWebhookSignature(body, old.signature, old.timestamp, secret).valid, false);
 });
+
+test("audit-chain detects tampered ledger entries", () => {
+  const fs = require("fs");
+  const { appendEvent, verifyChain } = require("./audit-chain");
+  appendEvent({ action: "TEST_ENTRY" });
+  assert.equal(verifyChain().valid, true);
+
+  const raw = JSON.parse(fs.readFileSync("tamper-evident-audit.chain.json", "utf8"));
+  raw[0].event.action = "ALTERED_BY_ATTACKER";
+  fs.writeFileSync("tamper-evident-audit.chain.json", JSON.stringify(raw));
+  assert.equal(verifyChain().valid, false);
+
+  fs.unlinkSync("tamper-evident-audit.chain.json");
+  appendEvent({ action: "REINITIALIZED_CLEAN" });
+  assert.equal(verifyChain().valid, true);
+});
