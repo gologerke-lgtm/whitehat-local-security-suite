@@ -51,3 +51,14 @@ test("vault encrypts with AES-256-GCM and rejects wrong passphrases", () => {
   assert.equal(getSecret("UnitTestPass#1", "TEST_KEY"), "super_secret_val");
   assert.throws(() => getSecret("WrongPass!", "TEST_KEY"));
 });
+
+test("token-gen verifies API keys and HMAC sessions with constant-time checks", () => {
+  const { generateApiKey, verifyApiKey, issueSignedSession, verifySignedSession } = require("./token-gen");
+  const { fullKey, storedHash } = generateApiKey("wh_test");
+  assert.equal(verifyApiKey(fullKey, storedHash), true);
+  assert.equal(verifyApiKey(fullKey + "bad", storedHash), false);
+
+  const tok = issueSignedSession({ role: "auditor" }, "strong_hmac_key_32_bytes_minimum", 60);
+  assert.equal(verifySignedSession(tok, "strong_hmac_key_32_bytes_minimum").valid, true);
+  assert.equal(verifySignedSession(tok, "wrong_key").valid, false);
+});
