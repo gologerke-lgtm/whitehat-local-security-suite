@@ -89,3 +89,11 @@ test("audit-chain detects tampered ledger entries", () => {
   appendEvent({ action: "REINITIALIZED_CLEAN" });
   assert.equal(verifyChain().valid, true);
 });
+
+test("phish-detector flags homograph, typosquatting, and risky TLDs", () => {
+  const { inspectUrl } = require("./phish-detector");
+  assert.equal(inspectUrl("https://github.com").risk, "CLEAN");
+  assert.equal(inspectUrl("https://githuh.com").risk, "PHISHING_SUSPECT");
+  assert.equal(inspectUrl("https://xn--gthub-8va.com").risk, "PHISHING_SUSPECT");
+  assert.equal(inspectUrl("https://login-portal.tk").risk, "PHISHING_SUSPECT");
+});
