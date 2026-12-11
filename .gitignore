@@ -10,3 +10,4 @@ incident-response.json
 sbom-inventory.json
 *.jsonl
 *.enc
+*.chain.json
