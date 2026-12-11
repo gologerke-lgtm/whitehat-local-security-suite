@@ -8,3 +8,4 @@ blocked-ips.conf
 incident-response.json
 *.vault.json
 sbom-inventory.json
+*.jsonl
