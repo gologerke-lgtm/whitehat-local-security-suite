@@ -1,14 +1,17 @@
 # Whitehat Local Security Suite
 
-Zero-dependency Node.js defensive security toolkit, local SOC dashboard, live SSE alert stream, and automated Git pre-commit guard.
+![Security Posture](./security-badge.svg)
 
-## Complete Module Inventory (52 JavaScript Modules)
+Zero-dependency Node.js defensive security toolkit, RFC 6455 WebSocket port watcher, live SSE alert stream, and automated Git pre-commit guard.
+
+## Complete Module Inventory (54 JavaScript Modules)
 
 | Module | Lines of Code |
 | --- | --- |
 | `arp-auditor.js` | 52 |
 | `audit-chain.js` | 63 |
 | `audit.js` | 50 |
+| `badge-gen.js` | 31 |
 | `cli.js` | 62 |
 | `code secret-scanner.js` | 1 |
 | `compliance-auditor.js` | 80 |
@@ -57,4 +60,5 @@ Zero-dependency Node.js defensive security toolkit, local SOC dashboard, live SS
 | `vault.js` | 95 |
 | `watcher-daemon.js` | 57 |
 | `webhook-verifier.js` | 44 |
+| `ws-threat-map.js` | 134 |
 | `yara-scanner.js` | 79 |
