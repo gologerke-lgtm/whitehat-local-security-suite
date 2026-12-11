@@ -97,3 +97,21 @@ test("phish-detector flags homograph, typosquatting, and risky TLDs", () => {
   assert.equal(inspectUrl("https://xn--gthub-8va.com").risk, "PHISHING_SUSPECT");
   assert.equal(inspectUrl("https://login-portal.tk").risk, "PHISHING_SUSPECT");
 });
+
+test("stego-auditor detects trailing payloads hidden after PNG IEND", () => {
+  const fs = require("fs");
+  const { inspectImageTrailingData } = require("./stego-auditor");
+  const iend = Buffer.from("49454e44ae426082", "hex");
+  const clean = Buffer.concat([Buffer.from("89504e470d0a1a0a", "hex"), iend]);
+  const dirty = Buffer.concat([clean, Buffer.from("SECRET_PAYLOAD")]);
+
+  fs.writeFileSync("tmp-clean.png", clean);
+  fs.writeFileSync("tmp-dirty.png", dirty);
+  try {
+    assert.equal(inspectImageTrailingData("tmp-clean.png").status, "CLEAN");
+    assert.equal(inspectImageTrailingData("tmp-dirty.png").trailingBytes, 14);
+  } finally {
+    fs.unlinkSync("tmp-clean.png");
+    fs.unlinkSync("tmp-dirty.png");
+  }
+});
