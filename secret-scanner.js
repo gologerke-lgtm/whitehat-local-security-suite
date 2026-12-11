@@ -5,7 +5,7 @@ const IGNORE_DIRS = new Set(['node_modules', '.git', 'dist', 'build', '.next', '
 const SKIP_EXTENSIONS = new Set([
   '.exe', '.dll', '.so', '.bin', '.lock', '.png', '.jpg', '.jpeg', '.gif', '.svg', '.pdf', '.zip', '.map', '.woff', '.woff2'
 ]);
-const SKIP_FILES = new Set(['package-lock.json', 'yarn.lock', 'pnpm-lock.yaml']);
+const SKIP_FILES = new Set(['package-lock.json', 'yarn.lock', 'pnpm-lock.yaml', 'security-report.md', 'executive-security-report.html']);
 const MAX_FILE_BYTES = 500 * 1024; // 500 KB
 
 const SECRET_PATTERNS = [

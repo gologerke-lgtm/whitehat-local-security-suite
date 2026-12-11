@@ -16,7 +16,8 @@ const MENU = [
   { key: '9', label: 'Local Socket & Firewall Posture Auditor', cmd: 'node firewall-auditor.js' },
   { key: '10', label: 'DNS & Email Spoofing Auditor (SPF/DMARC/CAA)', cmd: 'node dns-auditor.js github.com' },
   { key: '11', label: 'Automated IP Quarantine & Incident Responder', cmd: 'node incident-responder.js --include-local' },
-  { key: '12', label: 'Generate Full 10-Point HTML Executive Report', cmd: 'node executive-report.js' },
+  { key: '12', label: 'Container & Docker Configuration Auditor', cmd: `node docker-auditor.js "${projectsDir}"` },
+  { key: '13', label: 'Generate Full 10-Point HTML Executive Report', cmd: 'node executive-report.js' },
 ];
 
 const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
