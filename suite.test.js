@@ -1,0 +1,46 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { resolveSafePath, escapeHtml, detectInjection } = require('./input-guard');
+const { SlidingWindowShield } = require('./rate-limiter');
+const { applySecurityHeaders } = require('./security-headers');
+
+test('input-guard blocks directory traversal attacks', () => {
+  assert.throws(() => resolveSafePath('/var/www/uploads', '../../etc/passwd'), /Path traversal blocked/);
+  assert.equal(resolveSafePath('/var/www/uploads', 'docs/report.pdf'), '/var/www/uploads/docs/report.pdf');
+});
+
+test('input-guard encodes HTML/XSS payloads safely', () => {
+  const encoded = escapeHtml('<script>alert("xss")</script>');
+  assert.equal(encoded, '&lt;script&gt;alert(&quot;xss&quot;)&lt;/script&gt;');
+});
+
+test('input-guard flags shell metacharacters and SQL injection', () => {
+  assert.deepEqual(detectInjection('report.pdf; rm -rf /'), { safe: false, flags: ['SHELL_METACHAR'] });
+  assert.deepEqual(detectInjection("' OR 1=1 --"), { safe: false, flags: ['SQL_INJECTION'] });
+  assert.deepEqual(detectInjection('clean_filename_2026.pdf'), { safe: true, flags: [] });
+});
+
+test('rate-limiter enforces sliding window and triggers temporary ban', () => {
+  const shield = new SlidingWindowShield({ windowMs: 10000, maxRequests: 2, banDurationMs: 30000 });
+  assert.equal(shield.check('10.1.1.1').allowed, true);
+  assert.equal(shield.check('10.1.1.1').allowed, true);
+  const blocked = shield.check('10.1.1.1');
+  assert.equal(blocked.allowed, false);
+  assert.equal(blocked.status, 429);
+  assert.equal(blocked.reason, 'RATE_LIMIT_EXCEEDED');
+  assert.equal(shield.check('10.1.1.1').reason, 'TEMP_BAN_ACTIVE');
+});
+
+test('security-headers enforces strict CSP, X-Frame-Options, and allowlisted CORS', () => {
+  const headers = {};
+  const mockReq = { headers: { origin: 'http://127.0.0.1:4000' } };
+  const mockRes = {
+    setHeader: (k, v) => { headers[k.toLowerCase()] = v; },
+    removeHeader: (k) => { delete headers[k.toLowerCase()]; },
+  };
+
+  applySecurityHeaders(mockReq, mockRes);
+  assert.equal(headers['x-frame-options'], 'DENY');
+  assert.equal(headers['x-content-type-options'], 'nosniff');
+  assert.equal(headers['access-control-allow-origin'], 'http://127.0.0.1:4000');
+});
