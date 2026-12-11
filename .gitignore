@@ -9,3 +9,4 @@ incident-response.json
 *.vault.json
 sbom-inventory.json
 *.jsonl
+*.enc
