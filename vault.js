@@ -7,16 +7,16 @@ function deriveKey(passphrase, salt) {
   return crypto.scryptSync(passphrase, salt, 32);
 }
 
-function loadVault() {
-  if (!fs.existsSync(VAULT_FILE)) return {};
-  return JSON.parse(fs.readFileSync(VAULT_FILE, 'utf8'));
+function loadVault(vaultPath = VAULT_FILE) {
+  if (!fs.existsSync(vaultPath)) return {};
+  return JSON.parse(fs.readFileSync(vaultPath, 'utf8'));
 }
 
-function saveVault(data) {
-  fs.writeFileSync(VAULT_FILE, JSON.stringify(data, null, 2), 'utf8');
+function saveVault(data, vaultPath = VAULT_FILE) {
+  fs.writeFileSync(vaultPath, JSON.stringify(data, null, 2), 'utf8');
 }
 
-function setSecret(passphrase, name, plaintext) {
+function setSecret(passphrase, name, plaintext, vaultPath = VAULT_FILE) {
   const salt = crypto.randomBytes(16);
   const iv = crypto.randomBytes(12);
   const key = deriveKey(passphrase, salt);
@@ -25,7 +25,7 @@ function setSecret(passphrase, name, plaintext) {
   const encrypted = Buffer.concat([cipher.update(plaintext, 'utf8'), cipher.final()]);
   const authTag = cipher.getAuthTag();
 
-  const vault = loadVault();
+  const vault = loadVault(vaultPath);
   vault[name] = {
     alg: 'aes-256-gcm',
     salt: salt.toString('hex'),
@@ -34,16 +34,14 @@ function setSecret(passphrase, name, plaintext) {
     ciphertext: encrypted.toString('hex'),
     updatedAt: new Date().toISOString(),
   };
-  saveVault(vault);
-  console.log(`Encrypted and stored "${name}" in ${VAULT_FILE} (AES-256-GCM).`);
+  saveVault(vault, vaultPath);
 }
 
-function getSecret(passphrase, name) {
-  const vault = loadVault();
+function getSecret(passphrase, name, vaultPath = VAULT_FILE) {
+  const vault = loadVault(vaultPath);
   const entry = vault[name];
   if (!entry) {
-    console.error(`Secret "${name}" not found in vault.`);
-    process.exit(1);
+    throw new Error(`Secret "${name}" not found in vault.`);
   }
 
   try {
@@ -51,21 +49,17 @@ function getSecret(passphrase, name) {
     const decipher = crypto.createDecipheriv('aes-256-gcm', key, Buffer.from(entry.iv, 'hex'));
     decipher.setAuthTag(Buffer.from(entry.tag, 'hex'));
 
-    const decrypted = Buffer.concat([
+    return Buffer.concat([
       decipher.update(Buffer.from(entry.ciphertext, 'hex')),
       decipher.final(),
     ]).toString('utf8');
-
-    console.log(`Decrypted "${name}" -> ${decrypted}`);
-    return decrypted;
   } catch {
-    console.error('Decryption failed: Invalid master passphrase or tampered ciphertext!');
-    process.exit(1);
+    throw new Error('Decryption failed: Invalid master passphrase or tampered ciphertext!');
   }
 }
 
-function listSecrets() {
-  const vault = loadVault();
+function listSecrets(vaultPath = VAULT_FILE) {
+  const vault = loadVault(vaultPath);
   const keys = Object.keys(vault);
   if (keys.length === 0) {
     console.log('Vault is empty.');
@@ -74,17 +68,27 @@ function listSecrets() {
   }
 }
 
-const [cmd, passphrase, name, value] = process.argv.slice(2);
-
-if (cmd === 'set' && passphrase && name && value) {
-  setSecret(passphrase, name, value);
-} else if (cmd === 'get' && passphrase && name) {
-  getSecret(passphrase, name);
-} else if (cmd === 'list') {
-  listSecrets();
-} else {
-  console.log('Usage:');
-  console.log('  node vault.js set <masterPassphrase> <KEY_NAME> <SECRET_VALUE>');
-  console.log('  node vault.js get <masterPassphrase> <KEY_NAME>');
-  console.log('  node vault.js list');
+if (require.main === module) {
+  const [cmd, passphrase, name, value] = process.argv.slice(2);
+  try {
+    if (cmd === 'set' && passphrase && name && value) {
+      setSecret(passphrase, name, value);
+      console.log(`Encrypted and stored "${name}" in ${VAULT_FILE} (AES-256-GCM).`);
+    } else if (cmd === 'get' && passphrase && name) {
+      const val = getSecret(passphrase, name);
+      console.log(`Decrypted "${name}" -> ${val}`);
+    } else if (cmd === 'list') {
+      listSecrets();
+    } else {
+      console.log('Usage:');
+      console.log('  node vault.js set <masterPassphrase> <KEY_NAME> <SECRET_VALUE>');
+      console.log('  node vault.js get <masterPassphrase> <KEY_NAME>');
+      console.log('  node vault.js list');
+    }
+  } catch (err) {
+    console.error(err.message);
+    process.exit(1);
+  }
 }
+
+module.exports = { setSecret, getSecret, listSecrets };

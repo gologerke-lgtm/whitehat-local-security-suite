@@ -44,3 +44,10 @@ test('security-headers enforces strict CSP, X-Frame-Options, and allowlisted COR
   assert.equal(headers['x-content-type-options'], 'nosniff');
   assert.equal(headers['access-control-allow-origin'], 'http://127.0.0.1:4000');
 });
+
+test("vault encrypts with AES-256-GCM and rejects wrong passphrases", () => {
+  const { setSecret, getSecret } = require("./vault");
+  setSecret("UnitTestPass#1", "TEST_KEY", "super_secret_val");
+  assert.equal(getSecret("UnitTestPass#1", "TEST_KEY"), "super_secret_val");
+  assert.throws(() => getSecret("WrongPass!", "TEST_KEY"));
+});
